@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { addCandidate, findCandidateById } from '../../application/services/candidateService';
+import { updateApplicationStage } from '../../application/services/positionService';
 
 export const addCandidateController = async (req: Request, res: Response) => {
     try {
@@ -26,6 +27,25 @@ export const getCandidateById = async (req: Request, res: Response) => {
             return res.status(404).json({ error: 'Candidate not found' });
         }
         res.json(candidate);
+    } catch (error) {
+        res.status(500).json({ error: 'Internal Server Error' });
+    }
+};
+
+export const updateCandidateStage = async (req: Request, res: Response) => {
+    const candidateId = parseInt(req.params.id);
+    if (isNaN(candidateId)) {
+        return res.status(400).json({ error: 'Invalid candidate ID' });
+    }
+
+    const { applicationId, currentInterviewStep } = req.body;
+    if (applicationId === undefined || currentInterviewStep === undefined) {
+        return res.status(400).json({ error: 'applicationId and currentInterviewStep are required' });
+    }
+
+    try {
+        const updated = await updateApplicationStage(applicationId, currentInterviewStep);
+        res.status(200).json({ message: 'Stage updated successfully', data: updated });
     } catch (error) {
         res.status(500).json({ error: 'Internal Server Error' });
     }
